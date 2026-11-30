@@ -50,7 +50,7 @@ def test_benchmark_query4(benchmark, session):
     assert len(result) == 3
 
 def test_benchmark_query5(benchmark, session):
-    result = benchmark(query.run_query5, session, "male", "London", "United Kingdom", "fine dining")
+    result = benchmark(query.run_query5, session, "male", "London", "United Kingdom", "Fine Dining")
     result = result.to_dicts()
 
     assert len(result) == 1
@@ -58,14 +58,14 @@ def test_benchmark_query5(benchmark, session):
 
 
 def test_benchmark_query6(benchmark, session):
-    result = benchmark(query.run_query6, session, "female", "tennis")
+    result = benchmark(query.run_query6, session, "female", "Tennis")
     result = result.to_dicts()
 
     assert len(result) == 5
 
 
 def test_benchmark_query7(benchmark, session):
-    result = benchmark(query.run_query7, session, "United States", 23, 30, "photography")
+    result = benchmark(query.run_query7, session, "United States", 23, 30, "Photography")
     result = result.to_dicts()
 
     assert len(result) == 1
