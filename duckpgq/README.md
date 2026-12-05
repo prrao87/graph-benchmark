@@ -3,7 +3,7 @@
 This section describes how to build and query a graph of the social network data in [DuckDB](https://duckdb.org/) using the [DuckPGQ](https://duckpgq.org/) community extension. DuckPGQ adds SQL/PGQ (the graph query extension of the SQL:2023 standard) to DuckDB, so the graph is declared as a *property graph* over regular DuckDB tables and queried with `GRAPH_TABLE (... MATCH ...)` clauses embedded in SQL.
 
 > [!NOTE]
-> All timing numbers shown below are on an M5 MacBook Pro (10-core CPU: 4 performance + 6 efficiency cores) with 24 GB of RAM, running macOS 26.6.2, using DuckDB 1.5.6 and the DuckPGQ community extension (`61f5d082`).
+> All timing numbers shown below are on an M5 MacBook Pro (10-core CPU: 4 performance + 6 efficiency cores) with 24 GB of RAM, running macOS 27.2.1, using DuckDB 2.0.1 and the DuckPGQ community extension (`7e300af5`).
 
 ## Setup
 
@@ -12,6 +12,7 @@ DuckDB is an embedded database, so there is no server to run. The `duckdb` Pytho
 ```sql
 INSTALL duckpgq FROM community;
 LOAD duckpgq;
+SET active_grammar_extensions = ['duckpgq'];
 ```
 
 ### Using a locally built DuckPGQ
@@ -51,8 +52,8 @@ The numbers shown below are for when we ingest 100K person nodes, ~10K location 
 ```bash
 # Graph has 100K nodes and ~2.4M edges
 $ uv run build_graph.py
-Nodes loaded in 0.0588s
-Edges loaded in 0.0362s
+Nodes loaded in 0.0376s
+Edges loaded in 0.0284s
 Created property graph 'social_network'
 Successfully loaded nodes and edges into DuckDB
 ```
@@ -220,8 +221,8 @@ shape: (5, 3)
 │ 77         ┆ Birmingham  ┆ United Kingdom │
 │ 67         ┆ Charlotte   ┆ United States  │
 │ 67         ┆ Kansas City ┆ United States  │
-│ 65         ┆ Portland    ┆ United States  │
 │ 65         ┆ Montreal    ┆ Canada         │
+│ 65         ┆ Portland    ┆ United States  │
 └────────────┴─────────────┴────────────────┘
 
 Query 7:
@@ -289,7 +290,7 @@ shape: (1, 1)
 │ 45362926 │
 └──────────┘
         
-Queries completed in 0.6954s
+Queries completed in 0.1176s
 ```
 
 ## Query performance
@@ -308,22 +309,22 @@ collected 9 items
 benchmark_query.py .........                                             [100%]
 
 
-------------------------------------------------------------------------------------- benchmark: 9 tests -------------------------------------------------------------------------------------
-Name (time in ms)              Min                 Max                Mean            StdDev              Median               IQR            Outliers       OPS            Rounds  Iterations
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-test_benchmark_query1      11.1345 (5.87)      12.9919 (5.58)      11.8725 (5.83)     0.6663 (10.38)     11.5443 (5.71)     1.1104 (15.57)         4;0   84.2281 (0.17)          9           1
-test_benchmark_query2       7.5370 (3.97)      12.6433 (5.43)       9.4009 (4.62)     0.9102 (14.18)      9.3305 (4.61)     1.2286 (17.22)        31;3  106.3732 (0.22)        106           1
-test_benchmark_query3       3.8286 (2.02)       7.9720 (3.43)       4.8400 (2.38)     0.8294 (12.92)      4.7018 (2.33)     1.3182 (18.48)        65;1  206.6113 (0.42)        203           1
-test_benchmark_query4       2.4026 (1.27)       3.0578 (1.31)       2.6083 (1.28)     0.0962 (1.50)       2.5859 (1.28)     0.1148 (1.61)        89;10  383.3857 (0.78)        352           1
-test_benchmark_query5       1.8974 (1.0)        2.3268 (1.0)        2.0350 (1.0)      0.0642 (1.0)        2.0223 (1.0)      0.0713 (1.0)        114;19  491.3984 (1.0)         422           1
-test_benchmark_query6       2.6601 (1.40)       4.0558 (1.74)       2.8201 (1.39)     0.1240 (1.93)       2.7885 (1.38)     0.0998 (1.40)        47;22  354.5922 (0.72)        340           1
-test_benchmark_query7       2.4891 (1.31)       3.0663 (1.32)       2.6314 (1.29)     0.0955 (1.49)       2.6045 (1.29)     0.1007 (1.41)        78;25  380.0313 (0.77)        366           1
-test_benchmark_query8     268.1435 (141.32)   273.1684 (117.40)   270.6218 (132.98)   2.0776 (32.37)    270.2830 (133.65)   3.5029 (49.11)         2;0    3.6952 (0.01)          5           1
-test_benchmark_query9     259.2665 (136.64)   267.6922 (115.05)   264.6424 (130.04)   3.4147 (53.20)    265.7354 (131.40)   4.8074 (67.39)         1;0    3.7787 (0.01)          5           1
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------- benchmark: 9 tests -----------------------------------------------------------------------------------
+Name (time in ms)             Min                Max               Mean            StdDev             Median               IQR            Outliers       OPS            Rounds  Iterations
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_benchmark_query1      9.2915 (5.37)     10.2068 (4.71)      9.5291 (5.11)     0.1957 (5.38)      9.4847 (5.10)     0.1068 (2.48)          2;1  104.9422 (0.20)         18           1
+test_benchmark_query2      3.7324 (2.16)      4.2020 (1.94)      3.8785 (2.08)     0.0725 (1.99)      3.8679 (2.08)     0.0719 (1.67)        51;15  257.8347 (0.48)        220           1
+test_benchmark_query3      3.6489 (2.11)      4.2551 (1.96)      3.8377 (2.06)     0.0844 (2.32)      3.8348 (2.06)     0.0992 (2.30)         56;7  260.5711 (0.49)        225           1
+test_benchmark_query4      1.9951 (1.15)      2.3814 (1.10)      2.0778 (1.11)     0.0364 (1.0)       2.0739 (1.12)     0.0431 (1.0)         103;6  481.2744 (0.90)        429           1
+test_benchmark_query5      1.7317 (1.0)       2.1689 (1.0)       1.8652 (1.0)      0.0469 (1.29)      1.8590 (1.0)      0.0537 (1.25)       105;11  536.1371 (1.0)         475           1
+test_benchmark_query6      2.1123 (1.22)      2.6327 (1.21)      2.2512 (1.21)     0.0573 (1.58)      2.2439 (1.21)     0.0564 (1.31)        78;17  444.2071 (0.83)        405           1
+test_benchmark_query7      2.2009 (1.27)      2.4935 (1.15)      2.3130 (1.24)     0.0510 (1.40)      2.3133 (1.24)     0.0688 (1.60)        128;2  432.3301 (0.81)        402           1
+test_benchmark_query8      1.9717 (1.14)      3.0026 (1.38)      2.1975 (1.18)     0.1442 (3.97)      2.1752 (1.17)     0.1738 (4.03)         98;8  455.0539 (0.85)        349           1
+test_benchmark_query9     34.6895 (20.03)    40.4417 (18.65)    35.9002 (19.25)    1.2324 (33.89)    35.4889 (19.09)    0.9190 (21.33)         4;2   27.8550 (0.05)         27           1
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Legend:
   Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
   OPS: Operations Per Second, computed as 1 / Mean
-============================== 9 passed in 10.96s ==============================
+============================== 9 passed in 8.57s ===============================
 ```
