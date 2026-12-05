@@ -112,8 +112,8 @@ def run_query5(conn: duckdb.DuckDBPyConnection, params: dict[str, Any]) -> pl.Da
         SELECT count(*) AS numPersons
         FROM GRAPH_TABLE (social_network
             MATCH (p:Person)-[h:HasInterest]->(i:Interest), (p:Person)-[l:LivesIn]->(c:City)
-            WHERE lower(i.interest) = lower(getvariable('interest'))
-              AND lower(p.gender) = lower(getvariable('gender'))
+            WHERE i.interest = getvariable('interest')
+              AND p.gender = getvariable('gender')
               AND c.city = getvariable('city') AND c.country = getvariable('country')
             COLUMNS (p.id AS personID)
         );
@@ -133,8 +133,8 @@ def run_query6(conn: duckdb.DuckDBPyConnection, params: dict[str, Any]) -> pl.Da
         SELECT count(*) AS numPersons, city, country
         FROM GRAPH_TABLE (social_network
             MATCH (p:Person)-[h:HasInterest]->(i:Interest), (p:Person)-[l:LivesIn]->(c:City)
-            WHERE lower(i.interest) = lower(getvariable('interest'))
-              AND lower(p.gender) = lower(getvariable('gender'))
+            WHERE i.interest = getvariable('interest')
+              AND p.gender = getvariable('gender')
             COLUMNS (c.city AS city, c.country AS country)
         )
         GROUP BY city, country
@@ -157,7 +157,7 @@ def run_query7(conn: duckdb.DuckDBPyConnection, params: dict[str, Any]) -> pl.Da
             MATCH (p:Person)-[l:LivesIn]->(c:City)-[ci:CityIn]->(s:State), (p:Person)-[h:HasInterest]->(i:Interest)
             WHERE p.age >= getvariable('age_lower') AND p.age <= getvariable('age_upper')
               AND s.country = getvariable('country')
-              AND lower(i.interest) = lower(getvariable('interest'))
+              AND i.interest = getvariable('interest')
             COLUMNS (s.state AS state, s.country AS country)
         )
         GROUP BY state, country
@@ -226,17 +226,17 @@ def main(conn: duckdb.DuckDBPyConnection) -> None:
             "gender": "male",
             "city": "London",
             "country": "United Kingdom",
-            "interest": "fine dining",
+            "interest": "Fine Dining",
         },
     )
-    _ = run_query6(conn, params={"gender": "female", "interest": "tennis"})
+    _ = run_query6(conn, params={"gender": "female", "interest": "Tennis"})
     _ = run_query7(
         conn,
         params={
             "country": "United States",
             "age_lower": 23,
             "age_upper": 30,
-            "interest": "photography",
+            "interest": "Photography",
         },
     )
     _ = run_query8(conn)
