@@ -48,7 +48,7 @@ def run_query2(session: Session) -> None:
 def run_query3(session: Session, country: str) -> None:
     "Which 5 cities in a particular country have the lowest average age in the network?"
     query = """
-        MATCH (p:Person) -[:LIVES_IN]-> (c:City) -[*1..2]-> (co:Country)
+        MATCH (p:Person) -[:LIVES_IN]-> (c:City) -[cin:CITY_IN]->(s:State)-[sin:STATE_IN]-> (co:Country)
         WHERE co.country = $country
         RETURN c.city AS city, avg(p.age) AS averageAge
         ORDER BY averageAge LIMIT 5
@@ -63,7 +63,7 @@ def run_query3(session: Session, country: str) -> None:
 def run_query4(session: Session, age_lower: int, age_upper: int) -> None:
     "How many persons between a certain age range are in each country?"
     query = """
-        MATCH (p:Person)-[:LIVES_IN]->(ci:City)-[*1..2]->(country:Country)
+        MATCH (p:Person)-[l:LIVES_IN]->(ci:City)-[cin:CITY_IN]->(s:State)-[sin:STATE_IN]->(country:Country)
         WHERE p.age >= $age_lower AND p.age <= $age_upper
         RETURN country.country AS countries, count(country) AS personCounts
         ORDER BY personCounts DESC LIMIT 3
@@ -79,11 +79,10 @@ def run_query5(session: Session, gender: str, city: str, country: str, interest:
     "How many men in a particular city have an interest in the same thing?"
     query = """
         MATCH (p:Person)-[:HAS_INTEREST]->(i:Interest)
-        WHERE tolower(i.interest) = tolower($interest)
-        AND tolower(p.gender) = tolower($gender)
-        WITH p, i
         MATCH (p)-[:LIVES_IN]->(c:City)
-        WHERE c.city = $city AND c.country = $country
+        WHERE i.interest = $interest
+        AND p.gender = $gender
+        AND c.city = $city AND c.country = $country
         RETURN count(p) AS numPersons
     """
     print(f"\nQuery 5:\n {query}")
@@ -99,10 +98,9 @@ def run_query6(session: Session, gender: str, interest: str) -> None:
     "Which city has the maximum number of people of a particular gender that share a particular interest"
     query = """
         MATCH (p:Person)-[:HAS_INTEREST]->(i:Interest)
-        WHERE tolower(i.interest) = tolower($interest)
-        AND tolower(p.gender) = tolower($gender)
-        WITH p, i
         MATCH (p)-[:LIVES_IN]->(c:City)
+        WHERE i.interest = $interest
+        AND p.gender = $gender
         RETURN count(p) AS numPersons, c.city AS city, c.country AS country
         ORDER BY numPersons DESC LIMIT 5
     """
@@ -119,10 +117,9 @@ def run_query7(
     "Which U.S. state has the maximum number of persons between a specified age who enjoy a particular interest?"
     query = """
         MATCH (p:Person)-[:LIVES_IN]->(:City)-[:CITY_IN]->(s:State)
-        WHERE p.age >= $age_lower AND p.age <= $age_upper AND s.country = $country
-        WITH p, s
         MATCH (p)-[:HAS_INTEREST]->(i:Interest)
-        WHERE tolower(i.interest) = tolower($interest)
+        WHERE p.age >= $age_lower AND p.age <= $age_upper AND s.country = $country
+        AND i.interest = $interest
         RETURN count(p) AS numPersons, s.state AS state, s.country AS country
         ORDER BY numPersons DESC LIMIT 1
     """
@@ -185,9 +182,9 @@ def main() -> None:
             _ = run_query2(session)
             _ = run_query3(session, country="United States")
             _ = run_query4(session, age_lower=30, age_upper=40)
-            _ = run_query5(session, gender="male", city="London", country="United Kingdom", interest="fine dining")
-            _ = run_query6(session, gender="female", interest="tennis")
-            _ = run_query7(session, country="United States", age_lower=23, age_upper=30, interest="photography")
+            _ = run_query5(session, gender="male", city="London", country="United Kingdom", interest="Fine Dining")
+            _ = run_query6(session, gender="female", interest="Tennis")
+            _ = run_query7(session, country="United States", age_lower=23, age_upper=30, interest="Photography")
             _ = run_query8(session)
             _ = run_query9(session, age_1=50, age_2=25)
             # fmt: on
