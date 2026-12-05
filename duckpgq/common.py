@@ -35,6 +35,8 @@ def load_duckpgq(conn: duckdb.DuckDBPyConnection, extension_path: str | None = N
     else:
         conn.execute("INSTALL duckpgq FROM community;")
         conn.execute("LOAD duckpgq;")
+    # DuckDB 2.0 parses extension grammar (CREATE PROPERTY GRAPH, GRAPH_TABLE) only once activated.
+    conn.execute("SET active_grammar_extensions = ['duckpgq'];")
 
 
 def duckpgq_version(conn: duckdb.DuckDBPyConnection) -> str:
