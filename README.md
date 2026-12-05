@@ -107,20 +107,20 @@ All numbers below are the mean latency over multiple `pytest-benchmark` rounds, 
 | Memory | 24 GB |
 | OS | macOS 27.2.1 |
 | Python | 3.13.14 (via `uv`) |
-| Neo4j | 2026.09.0 community edition, in Docker 29.9.3 (2 GB page cache, 2–4 GB heap) |
+| Neo4j | 2026.10.2 community edition, in Docker 29.9.3 (2 GB page cache, 2–4 GB heap) |
 | Embedded systems | Kuzu 0.11.3, Ladybug 0.22.3, lance-graph 0.5.4, lance-csr 0.15.0, Relate 1.4.0, DuckDB 1.5.6 + DuckPGQ (`61f5d082`) |
 
-| Query | neo4j-2026.09.0 (ms) | kuzu-0.11.3 (ms) | ladybug-0.22.3 (ms) | lance-csr-0.15.0 (ms) | lance-graph-0.5.4 (ms) | relate-1.4.0 (ms) | duckpgq-1.5.6 (ms) |
+| Query | neo4j-2026.10.2 (ms) | kuzu-0.11.3 (ms) | ladybug-0.22.3 (ms) | lance-csr-0.15.0 (ms) | lance-graph-0.5.4 (ms) | relate-1.4.0 (ms) | duckpgq-1.5.6 (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| q1 | 1540.5ms | 126.4ms (12.2x) | 44.6ms (34.5x) | 7.5ms (206.5x) | 22.9ms (67.3x) | 364.8ms (4.2x) | 10.5ms (147.1x) |
-| q2 | 454.6ms | 200.3ms (2.3x) | 62.8ms (7.2x) | 12.3ms (36.9x) | 45.6ms (10.0x) | 972.4ms (0.5x) | 6.7ms (67.8x) |
-| q3 | 40.7ms | 13.3ms (3.1x) | 4.6ms (8.9x) | 2.7ms (15.0x) | 6.0ms (6.8x) | 66.1ms (0.6x) | 3.9ms (10.4x) |
-| q4 | 32.1ms | 21.6ms (1.5x) | 19.2ms (1.7x) | 1.5ms (20.7x) | 4.1ms (7.8x) | 61.9ms (0.5x) | 2.6ms (12.4x) |
-| q5 | 7.1ms | 3.9ms (1.8x) | 0.8ms (8.5x) | 1.6ms (4.4x) | 4.0ms (1.8x) | 8.1ms (0.9x) | 2.1ms (3.4x) |
-| q6 | 14.7ms | 5.5ms (2.7x) | 6.5ms (2.2x) | 1.8ms (8.0x) | 4.6ms (3.2x) | 7.7ms (1.9x) | 2.5ms (6.0x) |
-| q7 | 92.3ms | 3.9ms (23.9x) | 11.2ms (8.3x) | 3.6ms (25.6x) | 5.5ms (16.7x) | 70.4ms (1.3x) | 2.8ms (33.4x) |
-| q8 | 2773.6ms | 5.5ms (505.9x) | 9.5ms (290.6x) | 13.1ms (211.9x) | 114.5ms (24.2x) | 257.0ms (10.8x) | 301.2ms (9.2x) |
-| q9 | 2970.4ms | 82.7ms (35.9x) | 41.5ms (71.5x) | 12.3ms (241.7x) | 93.6ms (31.7x) | 236.6ms (12.6x) | 288.5ms (10.3x) |
+| q1 | 1301.5ms | 126.4ms (10.3x) | 44.6ms (29.2x) | 7.5ms (174.5x) | 22.9ms (56.9x) | 364.8ms (3.6x) | 10.5ms (124.3x) |
+| q2 | 408.6ms | 200.3ms (2.0x) | 62.8ms (6.5x) | 12.3ms (33.2x) | 45.6ms (9.0x) | 972.4ms (0.4x) | 6.7ms (60.9x) |
+| q3 | 29.7ms | 13.3ms (2.2x) | 4.6ms (6.5x) | 2.7ms (11.0x) | 6.0ms (5.0x) | 66.1ms (0.4x) | 3.9ms (7.6x) |
+| q4 | 27.1ms | 21.6ms (1.3x) | 19.2ms (1.4x) | 1.5ms (17.5x) | 4.1ms (6.6x) | 61.9ms (0.4x) | 2.6ms (10.4x) |
+| q5 | 6.9ms | 3.9ms (1.8x) | 0.8ms (8.3x) | 1.6ms (4.3x) | 4.0ms (1.7x) | 8.1ms (0.9x) | 2.1ms (3.3x) |
+| q6 | 14.2ms | 5.5ms (2.6x) | 6.5ms (2.2x) | 1.8ms (7.7x) | 4.6ms (3.1x) | 7.7ms (1.8x) | 2.5ms (5.8x) |
+| q7 | 79.5ms | 3.9ms (20.6x) | 11.2ms (7.1x) | 3.6ms (22.1x) | 5.5ms (14.4x) | 70.4ms (1.1x) | 2.8ms (28.8x) |
+| q8 | 2607.3ms | 5.5ms (475.6x) | 9.5ms (273.2x) | 13.1ms (199.2x) | 114.5ms (22.8x) | 257.0ms (10.1x) | 301.2ms (8.7x) |
+| q9 | 2805.4ms | 82.7ms (33.9x) | 41.5ms (67.6x) | 12.3ms (228.3x) | 93.6ms (30.0x) | 236.6ms (11.9x) | 288.5ms (9.7x) |
 
 ![](./results/benchmark_plot.png)
 

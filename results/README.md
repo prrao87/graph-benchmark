@@ -55,7 +55,7 @@ DuckPGQ shows the same pattern as `lance-graph` on `q8`/`q9`: it is very fast on
 - Storage: both Lance engines query in-memory Arrow tables, loaded before the timed queries. Kuzu/Ladybug read their CSR adjacency lists from disk.
 - `use_csr=True`: the numbers above use the experimental in-memory CSR index, which is off by default in lance-csr.
 
-`relate` (Neo4j's embedded Rust engine) runs the same Cypher as Neo4j, in-process, and returns the same results. It is faster than the Neo4j server on `q1` and `q6` to `q9`, and 11x to 13x faster on the path-counting `q8` and `q9`, but slower on `q2` to `q5`: up to 2x on `q2` and `q4`.
+`relate` (Neo4j's embedded Rust engine) runs the same Cypher as Neo4j, in-process, and returns the same results. It is faster than the Neo4j server on `q1` and `q6` to `q9`, and 10x to 12x faster on the path-counting `q8` and `q9`, but slower on `q2` to `q5`: over 2x on `q2` to `q4`.
 
 ## Inspecting query plans
 
