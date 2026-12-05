@@ -56,7 +56,7 @@ def test_benchmark_query5(benchmark, connection):
             "gender": "male",
             "city": "London",
             "country": "United Kingdom",
-            "interest": "fine dining",
+            "interest": "Fine Dining",
         },
     )
     result = result.to_dicts()
@@ -70,7 +70,7 @@ def test_benchmark_query6(benchmark, connection):
         connection,
         {
             "gender": "female",
-            "interest": "tennis",
+            "interest": "Tennis",
         },
     )
     result = result.to_dicts()
@@ -86,7 +86,7 @@ def test_benchmark_query7(benchmark, connection):
             "country": "United States",
             "age_lower": 23,
             "age_upper": 30,
-            "interest": "photography",
+            "interest": "Photography",
         },
     )
     result = result.to_dicts()

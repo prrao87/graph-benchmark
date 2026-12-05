@@ -41,7 +41,7 @@ def run_query2(conn: Connection) -> None:
 def run_query3(conn: Connection, params: list[tuple[str, Any]]) -> None:
     "Which 5 cities in a particular country have the lowest average age in the network?"
     query = """
-        MATCH (p:Person) -[:LivesIn]-> (c:City) -[*1..2]-> (co:Country)
+        MATCH (p:Person) -[:LivesIn]-> (c:City) -[:CityIn]-> (s:State) -[:StateIn]-> (co:Country)
         WHERE co.country = $country
         RETURN c.city AS city, avg(p.age) AS averageAge
         ORDER BY averageAge LIMIT 5;
@@ -56,7 +56,7 @@ def run_query3(conn: Connection, params: list[tuple[str, Any]]) -> None:
 def run_query4(conn: Connection, params: list[tuple[str, Any]]) -> None:
     "How many persons between a certain age range are in each country?"
     query = """
-        MATCH (p:Person)-[:LivesIn]->(ci:City)-[*1..2]->(country:Country)
+        MATCH (p:Person)-[:LivesIn]->(ci:City)-[:CityIn]->(s:State)-[:StateIn]->(country:Country)
         WHERE p.age >= $age_lower AND p.age <= $age_upper
         RETURN country.country AS countries, count(country) AS personCounts
         ORDER BY personCounts DESC LIMIT 3;
@@ -72,11 +72,10 @@ def run_query5(conn: Connection, params: list[tuple[str, Any]]) -> None:
     "How many men in a particular city have an interest in the same thing?"
     query = """
         MATCH (p:Person)-[:HasInterest]->(i:Interest)
-        WHERE lower(i.interest) = lower($interest)
-        AND lower(p.gender) = lower($gender)
-        WITH p, i
         MATCH (p)-[:LivesIn]->(c:City)
-        WHERE c.city = $city AND c.country = $country
+        WHERE i.interest = $interest
+        AND p.gender = $gender
+        AND c.city = $city AND c.country = $country
         RETURN count(p) AS numPersons
     """
     print(f"\nQuery 5:\n {query}")
@@ -92,10 +91,9 @@ def run_query6(conn: Connection, params: list[tuple[str, Any]]) -> None:
     "Which city has the maximum number of people of a particular gender that share a particular interest"
     query = """
         MATCH (p:Person)-[:HasInterest]->(i:Interest)
-        WHERE lower(i.interest) = lower($interest)
-        AND lower(p.gender) = lower($gender)
-        WITH p, i
         MATCH (p)-[:LivesIn]->(c:City)
+        WHERE i.interest = $interest
+        AND p.gender = $gender
         RETURN count(p.id) AS numPersons, c.city AS city, c.country AS country
         ORDER BY numPersons DESC LIMIT 5
     """
@@ -112,10 +110,9 @@ def run_query7(conn: Connection, params: list[tuple[str, Any]]) -> None:
     "Which U.S. state has the maximum number of persons between a specified age who enjoy a particular interest?"
     query = """
         MATCH (p:Person)-[:LivesIn]->(:City)-[:CityIn]->(s:State)
-        WHERE p.age >= $age_lower AND p.age <= $age_upper AND s.country = $country
-        WITH p, s
         MATCH (p)-[:HasInterest]->(i:Interest)
-        WHERE lower(i.interest) = lower($interest)
+        WHERE p.age >= $age_lower AND p.age <= $age_upper AND s.country = $country
+        AND i.interest = $interest
         RETURN count(p.id) AS numPersons, s.state AS state, s.country AS country
         ORDER BY numPersons DESC LIMIT 1
     """
@@ -178,17 +175,17 @@ def main(conn: Connection) -> None:
             "gender": "male",
             "city": "London",
             "country": "United Kingdom",
-            "interest": "fine dining",
+            "interest": "Fine Dining",
         },
     )
-    _ = run_query6(conn, params={"gender": "female", "interest": "tennis"})
+    _ = run_query6(conn, params={"gender": "female", "interest": "Tennis"})
     _ = run_query7(
         conn,
         params={
             "country": "United States",
             "age_lower": 23,
             "age_upper": 30,
-            "interest": "photography",
+            "interest": "Photography",
         },
     )
     _ = run_query8(conn)
