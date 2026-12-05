@@ -105,22 +105,22 @@ All numbers below are the mean latency over multiple `pytest-benchmark` rounds, 
 | Machine | MacBook Pro (Mac17,2) |
 | Chip | Apple M5, 10-core CPU (4 performance + 6 efficiency cores) |
 | Memory | 24 GB |
-| OS | macOS 26.6.2 |
+| OS | macOS 27.2.1 |
 | Python | 3.13.14 (via `uv`) |
-| Neo4j | 2026.09.0 community edition, in Docker 29.8.1 (2 GB page cache, 2–4 GB heap) |
-| Embedded systems | Kuzu 0.11.3, Ladybug 0.22.3, lance-graph 0.5.4, lance-csr 0.15.0, Relate 1.2.0, DuckDB 1.5.6 + DuckPGQ (`61f5d082`) |
+| Neo4j | 2026.10.2 community edition, in Docker 29.9.3 (2 GB page cache, 2–4 GB heap) |
+| Embedded systems | Kuzu 0.11.3, Ladybug 0.22.3, lance-graph 0.5.4, lance-csr 0.15.0, Relate 1.4.0, DuckDB 1.5.6 + DuckPGQ (`61f5d082`) |
 
-| Query | neo4j-2026.09.0 (ms) | kuzu-0.11.3 (ms) | ladybug-0.22.3 (ms) | lance-csr-0.15.0 (ms) | lance-graph-0.5.4 (ms) | relate-1.2.0 (ms) | duckpgq-1.5.6 (ms) |
+| Query | neo4j-2026.10.2 (ms) | kuzu-0.11.3 (ms) | ladybug-0.22.3 (ms) | lance-csr-0.15.0 (ms) | lance-graph-0.5.4 (ms) | relate-1.4.0 (ms) | duckpgq-1.5.6 (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| q1 | 1919.1ms | 145.7ms (13.2x) | 45.3ms (42.3x) | 7.5ms (254.6x) | 22.0ms (87.2x) | 888.9ms (2.2x) | 11.9ms (161.6x) |
-| q2 | 496.1ms | 228.8ms (2.2x) | 64.1ms (7.7x) | 12.2ms (40.8x) | 44.9ms (11.0x) | 1289.7ms (0.4x) | 9.4ms (52.8x) |
-| q3 | 40.2ms | 6.0ms (6.7x) | 5.3ms (7.6x) | 2.7ms (14.7x) | 5.9ms (6.8x) | 233.4ms (0.2x) | 4.8ms (8.3x) |
-| q4 | 45.8ms | 8.6ms (5.3x) | 7.2ms (6.4x) | 1.6ms (28.5x) | 4.2ms (11.0x) | 111.8ms (0.4x) | 2.6ms (17.6x) |
-| q5 | 8.2ms | 9.8ms (0.8x) | 1.6ms (5.3x) | 1.6ms (5.0x) | 4.1ms (2.0x) | 11.5ms (0.7x) | 2.0ms (4.0x) |
-| q6 | 19.8ms | 25.9ms (0.8x) | 152.8ms (0.1x) | 1.9ms (10.4x) | 4.6ms (4.3x) | 11.5ms (1.7x) | 2.8ms (7.0x) |
-| q7 | 106.5ms | 10.2ms (10.4x) | 3.0ms (35.4x) | 3.7ms (28.8x) | 5.5ms (19.3x) | 96.4ms (1.1x) | 2.6ms (40.5x) |
-| q8 | 3407.5ms | 5.6ms (607.4x) | 9.6ms (354.1x) | 13.3ms (256.2x) | 115.3ms (29.6x) | 6979.0ms (0.5x) | 270.6ms (12.6x) |
-| q9 | 4903.0ms | 87.8ms (55.8x) | 42.5ms (115.3x) | 12.6ms (390.5x) | 93.6ms (52.4x) | 5862.0ms (0.8x) | 264.6ms (18.5x) |
+| q1 | 1301.5ms | 126.4ms (10.3x) | 44.6ms (29.2x) | 7.5ms (174.5x) | 22.9ms (56.9x) | 364.8ms (3.6x) | 10.5ms (124.3x) |
+| q2 | 408.6ms | 200.3ms (2.0x) | 62.8ms (6.5x) | 12.3ms (33.2x) | 45.6ms (9.0x) | 972.4ms (0.4x) | 6.7ms (60.9x) |
+| q3 | 29.7ms | 13.3ms (2.2x) | 4.6ms (6.5x) | 2.7ms (11.0x) | 6.0ms (5.0x) | 66.1ms (0.4x) | 3.9ms (7.6x) |
+| q4 | 27.1ms | 21.6ms (1.3x) | 19.2ms (1.4x) | 1.5ms (17.5x) | 4.1ms (6.6x) | 61.9ms (0.4x) | 2.6ms (10.4x) |
+| q5 | 6.9ms | 3.9ms (1.8x) | 0.8ms (8.3x) | 1.6ms (4.3x) | 4.0ms (1.7x) | 8.1ms (0.9x) | 2.1ms (3.3x) |
+| q6 | 14.2ms | 5.5ms (2.6x) | 6.5ms (2.2x) | 1.8ms (7.7x) | 4.6ms (3.1x) | 7.7ms (1.8x) | 2.5ms (5.8x) |
+| q7 | 79.5ms | 3.9ms (20.6x) | 11.2ms (7.1x) | 3.6ms (22.1x) | 5.5ms (14.4x) | 70.4ms (1.1x) | 2.8ms (28.8x) |
+| q8 | 2607.3ms | 5.5ms (475.6x) | 9.5ms (273.2x) | 13.1ms (199.2x) | 114.5ms (22.8x) | 257.0ms (10.1x) | 301.2ms (8.7x) |
+| q9 | 2805.4ms | 82.7ms (33.9x) | 41.5ms (67.6x) | 12.3ms (228.3x) | 93.6ms (30.0x) | 236.6ms (11.9x) | 288.5ms (9.7x) |
 
 ![](./results/benchmark_plot.png)
 
@@ -131,7 +131,6 @@ All numbers below are the mean latency over multiple `pytest-benchmark` rounds, 
 > - lance-csr runs with its experimental CSR index (`use_csr=True`), also built before the timed queries
 > - Kuzu/Ladybug: CSR adjacency lists on disk, as part of the storage format
 > - Relate: in-process, store opened read-only and loaded into memory before the timed queries
-> - Ladybug 0.22.3 is about 15x slower than 0.21.2 on q6 (153 ms vs 10 ms); see the [results](./results/) notes
 
 ## Explanation of results
 
