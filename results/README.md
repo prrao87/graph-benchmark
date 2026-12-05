@@ -44,8 +44,6 @@ These results reflect several layers of system behavior, not just “the query p
 
 Kuzu/Ladybug excel on `q8`/`q9` because their join-style execution and factorization can avoid fully materializing the intermediate “path explosion.” Conceptually, `q8` can be computed as a sum over `b` of `inDegree(b) * outDegree(b)`, and `q9` becomes a sum of products with filtered degrees, which is much closer to linear in the edge set than in the number of output paths. See the Kuzu research paper for details: https://www.cidrdb.org/cidr2023/papers/p48-jin.pdf.
 
-Ladybug 0.22.3 is faster than 0.21.2 on most queries, but about 15x slower on `q6` (153 ms vs 10 ms). Its plan now joins each `LivesIn` edge to `City` with a per-row primary-key lookup (`QUERY_PRIMARY_KEY_LOOKUP`), where 0.21.2 used a hash join. The 0.21.2 results are in `archive/ladybug-0.21.2.txt`.
-
 DuckPGQ shows the same pattern as `lance-graph` on `q8`/`q9`: it is very fast on the join/aggregate/top-k queries (`q1`–`q7`), where it benefits from DuckDB's optimizer and vectorized execution, but on the path-counting queries the rewritten plan is a self-join of `FOLLOWS` that enumerates all ~58M length-2 paths before counting them, so its runtime is proportional to the number of paths rather than the number of edges.
 
 `lance-graph` (which relies on a DataFusion query plan) still performs well on `q8`/`q9` because the engine is vectorized, columnar, and parallel, and it can stream through large joins and aggregates efficiently when the data is already in Arrow/Lance form. However, unless the optimizer applies a rewrite equivalent to the degree-product formulation, the engine still does work proportional to the number of join matches, which helps explain why it is substantially faster than Neo4j while remaining slower than Kuzu/Ladybug on these path-counting queries.
@@ -57,7 +55,7 @@ DuckPGQ shows the same pattern as `lance-graph` on `q8`/`q9`: it is very fast on
 - Storage: both Lance engines query in-memory Arrow tables, loaded before the timed queries. Kuzu/Ladybug read their CSR adjacency lists from disk.
 - `use_csr=True`: the numbers above use the experimental in-memory CSR index, which is off by default in lance-csr.
 
-`relate` (Neo4j's embedded Rust engine) runs the same Cypher as Neo4j, in-process, and returns the same results. It is faster than the Neo4j server on `q1`, `q6` and `q7`, but slower on the rest: up to 6x on `q3` and 2x on the path-counting `q8`.
+`relate` (Neo4j's embedded Rust engine) runs the same Cypher as Neo4j, in-process, and returns the same results. It is faster than the Neo4j server on `q1` and `q6` to `q9`, and 11x to 13x faster on the path-counting `q8` and `q9`, but slower on `q2` to `q5`: up to 2x on `q2` and `q4`.
 
 ## Inspecting query plans
 
