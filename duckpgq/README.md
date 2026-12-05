@@ -70,7 +70,6 @@ A few notes on the translation:
 * The pattern inside `GRAPH_TABLE` returns a table via the `COLUMNS (...)` clause. Aggregations, `ORDER BY` and `LIMIT` are expressed in the surrounding SQL.
 * DuckPGQ currently requires every edge pattern to bind a variable, so `-[:Follows]->` is written as `-[f:Follows]->`.
 * Prepared-statement parameters (`$param`) are not yet supported inside `GRAPH_TABLE` clauses, so query parameters are passed as DuckDB session variables (`SET VARIABLE` + `getvariable()`). The values are constant-folded during planning, so filters are pushed down into the scans as if they were literals.
-* Queries 3 and 4 use the explicit two-hop `City -> State -> Country` path instead of the variable-length `-[*1..2]->` pattern used in the Cypher versions.
 
 ### Results
 ```
@@ -183,13 +182,13 @@ Query 5:
         SELECT count(*) AS numPersons
         FROM GRAPH_TABLE (social_network
             MATCH (p:Person)-[h:HasInterest]->(i:Interest), (p:Person)-[l:LivesIn]->(c:City)
-            WHERE lower(i.interest) = lower(getvariable('interest'))
-              AND lower(p.gender) = lower(getvariable('gender'))
+            WHERE i.interest = getvariable('interest')
+              AND p.gender = getvariable('gender')
               AND c.city = getvariable('city') AND c.country = getvariable('country')
             COLUMNS (p.id AS personID)
         );
     
-Number of male users in London, United Kingdom who have an interest in fine dining:
+Number of male users in London, United Kingdom who have an interest in Fine Dining:
 shape: (1, 1)
 ┌────────────┐
 │ numPersons │
@@ -204,14 +203,14 @@ Query 6:
         SELECT count(*) AS numPersons, city, country
         FROM GRAPH_TABLE (social_network
             MATCH (p:Person)-[h:HasInterest]->(i:Interest), (p:Person)-[l:LivesIn]->(c:City)
-            WHERE lower(i.interest) = lower(getvariable('interest'))
-              AND lower(p.gender) = lower(getvariable('gender'))
+            WHERE i.interest = getvariable('interest')
+              AND p.gender = getvariable('gender')
             COLUMNS (c.city AS city, c.country AS country)
         )
         GROUP BY city, country
         ORDER BY numPersons DESC LIMIT 5;
     
-City with the most female users who have an interest in tennis:
+City with the most female users who have an interest in Tennis:
 shape: (5, 3)
 ┌────────────┬─────────────┬────────────────┐
 │ numPersons ┆ city        ┆ country        │
@@ -219,10 +218,10 @@ shape: (5, 3)
 │ i64        ┆ str         ┆ str            │
 ╞════════════╪═════════════╪════════════════╡
 │ 77         ┆ Birmingham  ┆ United Kingdom │
-│ 67         ┆ Kansas City ┆ United States  │
 │ 67         ┆ Charlotte   ┆ United States  │
-│ 65         ┆ Montreal    ┆ Canada         │
+│ 67         ┆ Kansas City ┆ United States  │
 │ 65         ┆ Portland    ┆ United States  │
+│ 65         ┆ Montreal    ┆ Canada         │
 └────────────┴─────────────┴────────────────┘
 
 Query 7:
@@ -232,14 +231,14 @@ Query 7:
             MATCH (p:Person)-[l:LivesIn]->(c:City)-[ci:CityIn]->(s:State), (p:Person)-[h:HasInterest]->(i:Interest)
             WHERE p.age >= getvariable('age_lower') AND p.age <= getvariable('age_upper')
               AND s.country = getvariable('country')
-              AND lower(i.interest) = lower(getvariable('interest'))
+              AND i.interest = getvariable('interest')
             COLUMNS (s.state AS state, s.country AS country)
         )
         GROUP BY state, country
         ORDER BY numPersons DESC LIMIT 1;
     
 
-        State in United States with the most users between ages 23-30 who have an interest in photography:
+        State in United States with the most users between ages 23-30 who have an interest in Photography:
 shape: (1, 3)
 ┌────────────┬────────────┬───────────────┐
 │ numPersons ┆ state      ┆ country       │
@@ -290,7 +289,7 @@ shape: (1, 1)
 │ 45362926 │
 └──────────┘
         
-Queries completed in 0.8162s
+Queries completed in 0.6954s
 ```
 
 ## Query performance

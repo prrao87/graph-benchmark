@@ -93,7 +93,7 @@ shape: (1, 5)
 
 Query 3:
  
-        MATCH (p:Person) -[:LivesIn]-> (c:City) -[*1..2]-> (co:Country)
+        MATCH (p:Person) -[:LivesIn]-> (c:City) -[:CityIn]-> (s:State) -[:StateIn]-> (co:Country)
         WHERE co.country = $country
         RETURN c.city AS city, avg(p.age) AS averageAge
         ORDER BY averageAge LIMIT 5;
@@ -114,7 +114,7 @@ shape: (5, 2)
 
 Query 4:
  
-        MATCH (p:Person)-[:LivesIn]->(ci:City)-[*1..2]->(country:Country)
+        MATCH (p:Person)-[:LivesIn]->(ci:City)-[:CityIn]->(s:State)-[:StateIn]->(country:Country)
         WHERE p.age >= $age_lower AND p.age <= $age_upper
         RETURN country.country AS countries, count(country) AS personCounts
         ORDER BY personCounts DESC LIMIT 3;
@@ -134,14 +134,13 @@ shape: (3, 2)
 Query 5:
  
         MATCH (p:Person)-[:HasInterest]->(i:Interest)
-        WHERE lower(i.interest) = lower($interest)
-        AND lower(p.gender) = lower($gender)
-        WITH p, i
         MATCH (p)-[:LivesIn]->(c:City)
-        WHERE c.city = $city AND c.country = $country
+        WHERE i.interest = $interest
+        AND p.gender = $gender
+        AND c.city = $city AND c.country = $country
         RETURN count(p) AS numPersons
     
-Number of male users in London, United Kingdom who have an interest in fine dining:
+Number of male users in London, United Kingdom who have an interest in Fine Dining:
 shape: (1, 1)
 ┌────────────┐
 │ numPersons │
@@ -154,14 +153,13 @@ shape: (1, 1)
 Query 6:
  
         MATCH (p:Person)-[:HasInterest]->(i:Interest)
-        WHERE lower(i.interest) = lower($interest)
-        AND lower(p.gender) = lower($gender)
-        WITH p, i
         MATCH (p)-[:LivesIn]->(c:City)
+        WHERE i.interest = $interest
+        AND p.gender = $gender
         RETURN count(p.id) AS numPersons, c.city AS city, c.country AS country
         ORDER BY numPersons DESC LIMIT 5
     
-City with the most female users who have an interest in tennis:
+City with the most female users who have an interest in Tennis:
 shape: (5, 3)
 ┌────────────┬─────────────┬────────────────┐
 │ numPersons ┆ city        ┆ country        │
@@ -178,15 +176,14 @@ shape: (5, 3)
 Query 7:
  
         MATCH (p:Person)-[:LivesIn]->(:City)-[:CityIn]->(s:State)
-        WHERE p.age >= $age_lower AND p.age <= $age_upper AND s.country = $country
-        WITH p, s
         MATCH (p)-[:HasInterest]->(i:Interest)
-        WHERE lower(i.interest) = lower($interest)
+        WHERE p.age >= $age_lower AND p.age <= $age_upper AND s.country = $country
+        AND i.interest = $interest
         RETURN count(p.id) AS numPersons, s.state AS state, s.country AS country
         ORDER BY numPersons DESC LIMIT 1
     
 
-        State in United States with the most users between ages 23-30 who have an interest in photography:
+        State in United States with the most users between ages 23-30 who have an interest in Photography:
 shape: (1, 3)
 ┌────────────┬────────────┬───────────────┐
 │ numPersons ┆ state      ┆ country       │
@@ -231,7 +228,7 @@ shape: (1, 1)
 │ 45362926 │
 └──────────┘
         
-Queries completed in 1.0597s
+Queries completed in 0.7011s
 ```
 
 ## Query performance
