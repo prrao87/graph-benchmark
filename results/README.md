@@ -50,8 +50,8 @@ DuckPGQ is very fast on the join/aggregate/top-k queries (`q1`–`q7`), where it
 
 `lance-csr` is a fork of `lance-graph` that runs the same Cypher queries:
 
-- `q1`–`q7`: roughly 1.5–3.5x faster than `lance-graph`.
-- `q8`/`q9`: since 0.5.1, it sums `inDegree(b) * outDegree(b)` per middle node `b` instead of building every path. About 7–8x faster than `lance-graph`, fastest on `q9`, behind Kuzu/Ladybug on `q8`.
+- `q1`–`q7`: roughly 2–5x faster than `lance-graph`.
+- `q8`/`q9`: since 0.5.1, it sums `inDegree(b) * outDegree(b)` per middle node `b` instead of building every path. About 12–17x faster than `lance-graph`, fastest on `q9`, behind DuckPGQ and Kuzu on `q8`.
 - Storage: both Lance engines query in-memory Arrow tables, loaded before the timed queries. Kuzu/Ladybug read their CSR adjacency lists from disk.
 - `use_csr=True`: the numbers above use the experimental in-memory CSR index, which is off by default in lance-csr.
 
